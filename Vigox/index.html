@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación de Fuerza - Vigox</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+    * {
+        font-family: 'Montserrat', sans-serif !important;
+    }
+</style>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color : #650707;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            background-size: cover;
+            overflow-x: hidden;
+            font-family: 'Montserrat', sans-serif;
+            color: #650707;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        .container {
+            background: #fefefe;
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 800px;
+            box-shadow: 0 20px 60px #650707(0, 51, 102, 0.3);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ffffff, #ffffff);
+        }
+
+        .logo-container {
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, #650707, #650707);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px #650707(0, 51, 102, 0.2);
+        }
+
+        .logo svg {
+            width: 80px;
+            height: 80px;
+            fill: #650707;
+        }
+
+        h1 {
+            color: #650707;
+            font-size: 28px;
+            font-weight: 700;
+            margin: 20px 0 30px;
+            letter-spacing: -0.5px;
+        }
+
+        .form-section {
+            background: #f8fffe;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 2px solid #e8f5f0;
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .input-field {
+            display: flex;
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .input-field label {
+            color: #650707;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input[type="text"], input[type="number"], select {
+            font-size: 16px;
+            padding: 12px 16px;
+            border: 2px solid #6b3131;
+            border-radius: 10px;
+            outline: none;
+            color: #650707;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus, select:focus {
+            border-color: #650707;
+            box-shadow: 0 0 0 3px #6b3131(163, 209, 126, 0.2);
+        }
+
+        .evaluate-btn {
+            background: linear-gradient(135deg, #650707, #650707);
+            color: #ffffff;
+            border: none;
+            border-radius: 25px;
+            padding: 15px 40px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px #6b3131(163, 209, 126, 0.3);
+        }
+
+        .evaluate-btn:hover {
+            background: linear-gradient(135deg, #6b3131, #6b3131);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px #6b3131(163, 209, 126, 0.4);
+        }
+
+        #results {
+            display: none;
+            margin-top: 30px;
+            background: #f8fffe;
+            border-radius: 15px;
+            padding: 30px;
+            border: 2px solid #e8f5f0;
+        }
+
+        .patient-info {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-left: 5px solid #6b3131;
+        }
+
+        .patient-info h3 {
+            color: #650707;
+            margin: 0 0 10px;
+            font-size: 18px;
+        }
+
+        .patient-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            text-align: center;
+        }
+
+        .detail-item {
+            color: #650707;
+            font-weight: 500;
+        }
+
+        .level-badge {
+            background-color: #650707; /* Azul marino */
+            color: white; /* Para que el texto resalte */
+            padding: 10px 20px;
+            border-radius: 15px;
+            display: inline-block;
+            font-weight: bold;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .level-low {
+            background: linear-gradient(135deg, #f21e1e, #f21e1e);
+        }
+
+        .level-medium {
+            background: linear-gradient(135deg, #ff9f43, #ff9f43);
+        }
+
+        .level-high {
+            background: linear-gradient(135deg, #227105, #227105);
+        }
+
+        .progress-container {
+            margin: 25px 0;
+        }
+
+        .progress-label {
+            color: #650707;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 18px;
+            background-color: #e5f7e5; /* fondo claro */
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%; /* se actualizará dinámicamente */
+            border-radius: 20px;
+            transition: width 0.8s ease-in-out;
+        }
+
+        .progress-low {
+            background: linear-gradient(90deg, #f21e1e, #f21e1e);
+        }
+
+        .progress-medium {
+            background: linear-gradient(90deg, #ff9f43, #ff9f43);
+        }
+
+        .progress-high {
+            background: linear-gradient(90deg, #227105, #227105);
+        }
+
+        .recommendations {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .recommendation-card {
+            background: white;
+            border-left: 6px solid #650707;
+            padding: 20px;
+            margin-top: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(101, 7, 7, 0.15);
+            text-align: left;
+            max-width: 600px;
+        }
+
+        .recommendation-card h3 {
+            margin: 0 0 15px;
+            color: #650707;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .recommendation-card ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .recommendation-card li {
+            margin-bottom: 8px;
+            color: #650707;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #650707, #6b3131);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 25px;
+            box-shadow: 0 5px 15px #650707(0, 51, 102, 0.3);
+        }
+
+        .download-btn:hover {
+            background: linear-gradient(135deg, #650707, #6b3131);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px #650707(0, 51, 102, 0.4);
+        }
+
+        .change-logo-btn:hover {
+            background: #6b3131 !important;
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px #650707(163, 209, 126, 0.6) !important;
+        }
+
+        .logo-control-btn:hover {
+            background: #e0e0e0 !important;
+            border-color: #bbb !important;
+            transform: translateY(-1px);
+        }
+
+        footer {
+            font-size: 12px;
+            color: #777;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e8f5f0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            .input-group {
+                grid-template-columns: 1fr;
+            }
+
+            .patient-details {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="pdf-content">
+        <!--SECCION DE ENCABEZADO-->
+        <div class="header-section"
+         style="display: flex; flex-direction: column; align-items:
+        center; gap: 300px; margin-top: 50px; text-align: align center;">
+        <!--Centramos y bajamos todos-->
+            <!--Logo fijo-->
+            <div class="logo-container">
+                <div class="logo-wrapper" style="
+                width: 180px;
+                height: 180px;
+                background: #ffffff;
+                border-radius: 25px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 10px 25px #650707(0, 51, 102, 0.25);
+                padding: 15px;
+                overflow: hidden;
+                ">
+                    <img id="fixed-logo" src="vigox.jpg" alt="Logo Numed"
+                    style="width: 140px; height: auto; object-fit: contain;">
+                </div>
+            </div>
+        </div>
+
+        <!--Titulo Fuera del logo-->
+        <div class="title-container" style="margin-top: 20px;">
+            <h1 style="color: #650707; font-size: 34px; font-weight: 700;
+            margin: 0; letter-spacing: -0.5px;">Evaluación Interactiva de Edad Biológica</h1>
+        </div>
+
+        <!--Seccion de formulario-->
+        <div class="form-section" style="margin-top: 60px; display: flex; flex-direction: column;
+        align-items: center;">
+
+            <div class="input-group" style="display: flex; flex-wrap: wrap;
+            justify-content: center; gap: 20px; max-width: 800px;">
+                
+                <div class="input-field">
+
+                    <label for="patient-name">Nombre del Paciente</label>
+                    <input type="text" id="patient-name" 
+                    placeholder="Ingrese el nombre completo">
+                </div>
+
+                <div class="input-field">
+                    <label for="patient-age">Edad</label>
+                    <input type="number" id="patient-age" placeholder="Años" min="1" max="120">
+                </div>
+
+                <div class="input-field">
+                    <label for="patient-gender">Género</label>
+                    <select id="patient-gender">
+                        <option value="">Seleccionar</option>
+                        <option value="masculino">Masculino</option>
+                        <option value="femenino">Femenino</option>
+                    </select>
+                </div>
+
+                <div class="input-field">
+                    <label for="strength-value">Fuerza (kg)</label>
+                    <input type="number" id="strength-value" 
+                    placeholder="Valor en kg" min="0" step="0.1">
+                </div>
+            </div>
+
+            <button class="evaluate-btn" onclick="evaluateStrength()">Evaluar Nivel de Fuerza</button>
+        </div>
+
+        <!--Resultado-->
+        <div id="results">
+            <div class="patient-info">
+                <h3>Información del Paciente</h3>
+                <div class="patient-details">
+                    <div class="detail-item">
+                        <strong>Nombre:</strong> <span id="result-name"></span>
+                    </div>
+
+                    <div class="detail-item">
+                        <strong>Edad:</strong> <span id="result-age"></span> años
+                    </div>
+
+                    <div class="detail-item">
+                        <strong>Género:</strong> <span id="result-gender"></span>
+                    </div>
+
+                    <div class="detail-item">
+                        <strong>Fuerza:</strong> <span id="result-strength"></span> kg
+                    </div>
+                </div>
+            </div>
+
+            <div id="level-badge" class="level-badge"></div>
+
+            <div class="progress-container">
+                <h3>Nivel de Fuerza Evaluado</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+
+            <div id="reference-values" class="reference-values" 
+            style="background: white; border-radius: 10px; padding: 20px; margin: 20px 0; border-left: 5px solid #6b3131;">
+                <h3 style="color: #650707; margin: 0 0 15px; font-size: 16px;">Valores de Referencia (Handgrip)</h3>
+                <div class="reference-details" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; text-align: center;">
+                    <div class="reference-item">
+                        <strong style="color: #a00808;">Débil:</strong> <span id="weak-range"></span>
+                    </div>
+                    <div class="reference-item">
+                        <strong style="color: #f4f116;">Normal:</strong> <span id="normal-range"></span>
+                    </div>
+                    <div class="reference-item">
+                        <strong style="color: #0a7218;">Fuerte:</strong> <span id="strong-range"></span>
+                    </div>
+                </div>
+                <p style="font-size: 12px; color: #666; margin: 10px 0 0; text-align: center;">
+                    Rango de edad: <span id="age-range-display"></span> | Clasificación: <strong id="classification-display"></strong>
+                </p>
+            </div>
+
+            <div class="recommendations">
+                <div id="recommendations-content"></div>
+            </div>
+
+            <button class="download-btn" 
+            onclick="downloadPDF()">Descargar Reporte en PDF</button>
+        </div>
+
+        <footer>
+            <p>© 2022 by Numed - Evaluación Interactiva de Edad Biológica</p>
+            <p>Fecha de evaluación: <span id="evaluation-date"></span></p>
+        </footer>
+    </div>
+
+    <script>
+        function evaluateStrength() {
+            const name = document.getElementById('patient-name').value.trim();
+            const age = parseInt(document.getElementById('patient-age').value);
+            const gender = document.getElementById('patient-gender').value;
+            const strength = parseFloat(document.getElementById('strength-value').value);
+
+            // Validación de campos
+            if (!name) {
+                alert('Por favor, ingrese el nombre del paciente.');
+                return;
+            }
+
+            if (isNaN(age < 1 || age > 120)) {
+                alert('Por favor, ingrese una edad válida (1-120 años).');
+                return;
+            }
+
+            if (isNaN(strength < 0)) {
+                alert('Por favor, ingrese un valor de fuerza válido.');
+                return;
+            }
+            if (!gender) {
+                alert('Por favor, seleccione el género del paciente.');
+                return
+            }
+
+            // Mostrar información del paciente
+            document.getElementById('result-name').textContent = name;
+            document.getElementById('result-age').textContent = age;
+            document.getElementById('result-gender').textContent = gender.charAt(0).toUpperCase() + gender.slice(1);
+            document.getElementById('result-strength').textContent = strength;
+
+            // Establecer fecha de evaluación
+            const today = new Date();
+            document.getElementById('evaluation-date').textContent = today.toLocaleDateString('es-ES');
+
+            // Evaluar nivel de fuerza basado en edad, género y valor
+            const level = calculateStrengthLevel(age, gender, strength);
+            
+            // Mostrar resultados
+            displayResults(level, strength);
+            
+            // Mostrar sección de resultados
+            document.getElementById('results').style.display = 'block';
+            
+            // Scroll suave a los resultados
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function calculateStrengthLevel(age, gender, strength) {
+            // Tablas de referencia oficiales para fuerza de agarre (Handgrip)
+            const handgripReferencesMen = {
+                '10-11': { weak: 12.6, strong: 22.4 },
+                '12-13': { weak: 19.4, strong: 31.2 },
+                '14-15': { weak: 28.5, strong: 44.3 },
+                '16-17': { weak: 32.6, strong: 52.4 },
+                '18-19': { weak: 35.7, strong: 55.5 },
+                '20-24': { weak: 36.8, strong: 56.6 },
+                '25-29': { weak: 37.3, strong: 57.5 },
+                '30-34': { weak: 36.0, strong: 55.8 },
+                '35-39': { weak: 35.8, strong: 55.6 },
+                '40-44': { weak: 35.5, strong: 55.3 },
+                '45-49': { weak: 34.7, strong: 54.5 },
+                '50-54': { weak: 32.9, strong: 50.7 },
+                '55-59': { weak: 30.7, strong: 48.5 },
+                '60-64': { weak: 30.2, strong: 48.0 },
+                '65-69': { weak: 28.2, strong: 44.0 },
+                '70-99': { weak: 21.3, strong: 35.1 }
+            };
+
+            const handgripReferencesWomen = {
+                '10-11': { weak: 11.8, strong: 21.6 },
+                '12-13': { weak: 14.6, strong: 24.4 },
+                '14-15': { weak: 15.5, strong: 27.3 },
+                '16-17': { weak: 17.2, strong: 29.0 },
+                '18-19': { weak: 19.2, strong: 31.0 },
+                '20-24': { weak: 21.5, strong: 35.3 },
+                '25-29': { weak: 25.6, strong: 41.4 },
+                '30-34': { weak: 21.5, strong: 35.3 },
+                '35-39': { weak: 20.3, strong: 34.1 },
+                '40-44': { weak: 18.9, strong: 32.7 },
+                '45-49': { weak: 18.6, strong: 32.4 },
+                '50-54': { weak: 18.1, strong: 31.9 },
+                '55-59': { weak: 17.7, strong: 31.5 },
+                '60-64': { weak: 17.2, strong: 31.0 },
+                '65-69': { weak: 15.4, strong: 27.2 },
+                '70-99': { weak: 14.7, strong: 24.5 }
+            };
+
+            // Determinar el rango de edad apropiado
+            let ageRange;
+            if (age >= 10 && age <= 11) ageRange = '10-11';
+            else if (age >= 12 && age <= 13) ageRange = '12-13';
+            else if (age >= 14 && age <= 15) ageRange = '14-15';
+            else if (age >= 16 && age <= 17) ageRange = '16-17';
+            else if (age >= 18 && age <= 19) ageRange = '18-19';
+            else if (age >= 20 && age <= 24) ageRange = '20-24';
+            else if (age >= 25 && age <= 29) ageRange = '25-29';
+            else if (age >= 30 && age <= 34) ageRange = '30-34';
+            else if (age >= 35 && age <= 39) ageRange = '35-39';
+            else if (age >= 40 && age <= 44) ageRange = '40-44';
+            else if (age >= 45 && age <= 49) ageRange = '45-49';
+            else if (age >= 50 && age <= 54) ageRange = '50-54';
+            else if (age >= 55 && age <= 59) ageRange = '55-59';
+            else if (age >= 60 && age <= 64) ageRange = '60-64';
+            else if (age >= 65 && age <= 69) ageRange = '65-69';
+            else if (age >= 70) ageRange = '70-99';
+            else {
+                // Para edades menores a 10, usar el rango más bajo
+                ageRange = '10-11';
+            }
+
+            // Seleccionar la tabla de referencia según el género
+            const references = gender === 'masculino' ? handgripReferencesMen : handgripReferencesWomen;
+            const thresholds = references[ageRange];
+
+            if (!thresholds) {
+                // Fallback en caso de error
+                return { level: 'Medio', percentage: 50, ageRange: ageRange, thresholds: null };
+            }
+
+            const weakThreshold = thresholds.weak;
+            const strongThreshold = thresholds.strong;
+
+            // Clasificar según los valores de referencia
+            if (strength < weakThreshold) {
+                // Débil: 0-33%
+                const percentage = Math.max(0, Math.min(33, (strength / weakThreshold) * 33));
+                return { 
+                    level: 'Bajo', 
+                    percentage: percentage,
+                    ageRange: ageRange,
+                    thresholds: thresholds,
+                    classification: 'DÉBIL'
+                };
+            } else if (strength <= strongThreshold) {
+                // Normal: 33-67%
+                const normalRange = strongThreshold - weakThreshold;
+                const positionInRange = strength - weakThreshold;
+                const percentage = 33 + (positionInRange / normalRange) * 34;
+                return { 
+                    level: 'Medio', 
+                    percentage: percentage,
+                    ageRange: ageRange,
+                    thresholds: thresholds,
+                    classification: 'NORMAL'
+                };
+            } else {
+                // Fuerte: 67-100%
+                const excessStrength = strength - strongThreshold;
+                const bonusPercentage = Math.min(33, (excessStrength / strongThreshold) * 33);
+                const percentage = 67 + bonusPercentage;
+                return { 
+                    level: 'Alto', 
+                    percentage: percentage,
+                    ageRange: ageRange,
+                    thresholds: thresholds,
+                    classification: 'FUERTE'
+                };
+            }
+        }
+
+        function displayResults(levelData, strength) {
+            const levelBadge = document.getElementById('level-badge');
+            // Obtener el elemento de la barra
+            const progressFill = document.querySelector('.progress-fill');
+            const recommendationsContent = document.getElementById('recommendations-content');
+
+            // Configurar badge de nivel
+            levelBadge.textContent = `Nivel de Fuerza: ${levelData.level}`;
+            levelBadge.className = `level-badge level-${levelData.level.toLowerCase()}`;
+
+            // Configurar barra de progreso
+            progressFill.className = `progress-fill progress-${levelData.level.toLowerCase()}`;
+
+            
+            // Animar barra de progreso
+            setTimeout(() => {
+                progressFill.style.width = `${levelData.percentage}%`;
+            }, 100);
+
+            // Mostrar valores de referencia
+            if (levelData.thresholds) {
+                document.getElementById('weak-range').textContent = `< ${levelData.thresholds.weak} kg`;
+                document.getElementById('normal-range').textContent = `${levelData.thresholds.weak} - ${levelData.thresholds.strong} kg`;
+                document.getElementById('strong-range').textContent = `> ${levelData.thresholds.strong} kg`;
+                document.getElementById('age-range-display').textContent = `${levelData.ageRange} años`;
+                document.getElementById('classification-display').textContent = levelData.classification;
+                document.getElementById('classification-display').style.color = 
+                    levelData.classification === 'DÉBIL' ? '#ff6b6b' :
+                    levelData.classification === 'NORMAL' ? '#feca57' : '#48cab2';
+            }
+
+            // Generar recomendaciones
+            const recommendations = getRecommendations(levelData.level, levelData.classification);
+            recommendationsContent.innerHTML = recommendations;
+        }
+
+        function getRecommendations(level, classification) {
+            const recommendations = {
+                'Bajo': {
+                    title: `Recomendaciones para Fuerza ${classification || 'DÉBIL'}`,
+                    blocks: [
+                        {
+                            subtitle: 'Resultado: Deficiente para la edad.',
+                            text:'Edad biológica probablemente mayor que la cronológica.',
+
+                        },
+                        {
+                        subtitle:'Observaciones:',
+                        items:[
+                            'La fuerza de agarre se encuentra por debajo del rango esperado para su grupo de edad y sexo. Esto puede sugerir menor reserva funcional y mayor riesgo de fragilidad si se asocia a otros hallazgos clínicos.',
+                            'Su nivel de fuerza muscular se encuentra por debajo de lo esperado para su edad y sexo. Estudios científicos han mostrado que una baja fuerza muscular se asocia con un mayor riesgo relativo de desarrollar enfermedades crónicas, especialmente en mujeres mayores de 50 años.'
+                        ],
+                    },
+                        {
+                            subtitle: 'Recomendaciones:',
+                            list:[
+                                'Valorar entrenamiento de fuerza 2 - 3 veces/semana (énfasis en miembros superiores y prensión).',
+                                'Revisar estado nutricional y aporte proteico (1.0 - 1.2 g/kg/día salvo contraindicaciones).',
+                                'Evaluar comorbilidades y factores reversibles (dolor, artralgias, neuropatías, fármacos).',
+                                'Repetir la medición en 4 - 8 semanas tras intervención para seguimiento.'
+                            ],
+                            text: 'Este informe es orientativo y no sustituye la valoración clínica integral.',
+                        }
+                    ]
+                },
+                
+                'Medio': {
+                    title: `Recomendaciones para Fuerza ${classification || 'NORMAL'}`,
+                    blocks: [
+                        {
+                            subtitule:'Resultado: Adecuado para la edad.',
+                            text:'Consistente con la edad biológica esperada.',
+                        },
+                        {
+                            subtitle:'Observaciones:',
+                            items:[
+                                'La fuerza de agarre está dentro del rango esperado para su edad y sexo. Indica una capacidad funcional acorde con su edad biológica.',
+                                'Su fuerza muscular se encuentra dentro del rango esperado para su edad y sexo. Este nivel de fuerza se asocia a un riesgo promedio o moderado de enfermedades crónicas, similar al de la población general. Mantener su masa muscular y fuerza a lo largo del tiempo puede contribuir a prevenir enfermedades crónicas.'
+                            ],
+                        },
+                        {
+                            subtitle: 'Recomendaciones:',
+                            list:[
+                                'Mantener actividad física regular incluyendo fuerza 2 veces/semana.',
+                                'Asegurar aporte proteico y calidad del sueño.',
+                                'Revaluar de forma anual o según criterio clínico.'
+                            ],
+                            text: 'Este informe es orientativo y no sustituye la valoración clínica integral.',
+                        }
+                    ]
+                },
+                'Alto': {
+                    title: `Recomendaciones para fuerza ${classification || 'FUERTE'}`,
+                    blocks: [
+                        {
+                            subtitle:'Resultado: Superior para la edad.',
+                            text:'Edad biológica probablemente menor que la cronológica.',
+                        },
+                        {
+                            subtitle:'Observaciones:',
+                            items:[
+                                'La fuerza de agarre supera el rango esperado para su edad y sexo. Sugiere mayor reserva funcional',
+                                'Su nivel de fuerza muscular es superior al promedio para su edad y sexo. Un buen estado de fuerza se ha relacionado en diversos estudios con un menor riesgo de enfermedades crónicas.',
+                                'Esto no garantiza inmunidad frente a enfermedades, pero indica un perfil funcional favorable, con mayor reserva fisiológica y menor vulnerabilidad a factores de riesgo.'
+                            ],
+                        },
+                        {
+                            subtitle: 'Recomendaciones:',
+                            list:[
+                                'Continuar con el plan de ejercicio actual, manteniendo sesiones de fuerza.',
+                                'Considerar objetivos de rendimiento personalizados.',
+                                'Revaluación periódica (6 - 12 meses).'
+                            ],
+                            text: 'Este informe es orientativo y no sustituye la valoración clínica integral.',
+
+                        }
+                    ]
+                }
+            };
+
+            const rec = recommendations[level];
+            if (!rec) return 'div class="recommendation-card"><p>No hay recomendaciones disponibles.</p></div>';
+
+            //Generar HTML a artir de los bloques 
+            const blocksHTML = rec.blocks.map(block => {
+    const subtitleHTML = block.subtitle ? `<h4 style="margin:8px 0 6px;color:#650707;">${block.subtitle}</h4>` : '';
+    const textHtml = block.text ? `<p style="margin:6px 0 10px;font-size:13px;color:#333;">${block.text}</p>` : '';
+    const listArray = block.items || block.list || [];
+    const listHtml = listArray.length
+        ? `<ul style="padding-left:18px;margin:6px 0 10px;">${listArray.map(i => `<li style="margin-bottom:6px;">${i}</li>`).join('')}</ul>`
+        : '';
+    return `<div class="recommendation-block">${subtitleHTML}${textHtml}${listHtml}</div>`;
+}).join('');
+
+
+            return `<div class="recommendation-card">
+                <h3>${rec.title}</h3>
+                ${blocksHTML}
+            </div>`;
+        }
+
+        function changeLogo(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const customLogo = document.getElementById('custom-logo');
+                    const logoPlaceholder = document.getElementById('logo-placeholder');
+                    
+                    customLogo.src = e.target.result;
+                    customLogo.style.display = 'block';
+                    logoPlaceholder.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+           // Logo grande a la izquierda
+           const logoImg = document.getElementById('fixed-logo');
+           if (logoImg && logoImg.src) {
+            doc.addImage(logoImg.src, 'PNG', 15, 10, 40, 40); // ancho 40, alto 40
+            }
+
+            // Texto alineado a la derecha del logo
+            doc.setFont('Montserrat', 'bold'); // letra Montserrat
+            doc.setFontSize(22);
+            doc.setTextColor(101, 7, 7); // azul marino
+            doc.text('Resultados', 110, 25, { align: 'center'}); // espacio al lado del logo
+
+            doc.setFont('Montserrat', 'normal');
+            doc.setFontSize(14);
+            doc.text('De Fuerza Biológica', 110, 35, { align: 'center' });
+
+            // Sección de información del paciente
+            doc.setFillColor(255, 255, 255);
+            doc.roundedRect(15, 60, 180, 45, 3, 3, 'F');
+            doc.setDrawColor(107, 49, 49);
+            doc.setLineWidth(0.5);
+            doc.roundedRect(15, 60, 180, 45, 3, 3, 'S');
+
+            // Datos del paciente en azul marino
+            doc.setFontSize(14);
+            doc.setTextColor(101, 49, 49);
+            doc.text('INFORMACIÓN DEL PACIENTE', 25, 70);
+            
+            doc.setFontSize(11);
+    const name = document.getElementById('result-name').textContent;
+    const age = document.getElementById('result-age').textContent;
+    const gender = document.getElementById('result-gender').textContent;
+    const strength = document.getElementById('result-strength').textContent;
+    const date = document.getElementById('evaluation-date').textContent;
+
+    doc.setFont('Montserrat', 'bold');
+    doc.text('Nombre:', 25, 80);
+    doc.text('Edad:', 25, 87);
+    doc.text('Género:', 25, 94);
+    doc.text('Fuerza:', 25, 101);
+    doc.setFont('Montserrat', 'normal');
+    doc.text(name, 55, 80);
+    doc.text(`${age} años`, 55, 87);
+    doc.text(gender, 55, 94);
+    doc.text(`${strength} kg`, 55, 101);
+
+    doc.setFont('Montserrat', 'bold');
+    doc.text('Fecha de evaluación:', 120, 80);
+    doc.setFont('Montserrat', 'normal');
+    doc.text(date, 120, 87);
+
+    // Resultado con diseño destacadO
+    let bgColor, textColor, levelText;
+    
+    // Usamos directamente la clasificación calculada
+    const classification = document.getElementById('classification-display').textContent;
+    if (classification === 'DÉBIL') {
+    // Fuerza débil → no va con su edad biológica
+    bgColor = [255, 107, 107]; // rojo
+    textColor = [255, 255, 255]; // blanco
+    levelText = 'Su fuerza biológica no va con su edad';
+} else {
+    // Fuerza normal o alta → sí va con su edad biológica
+    bgColor = [72, 202, 178]; // verde
+    textColor = [255, 255, 255]; // blanco
+    levelText = 'Su fuerza va con su edad biológica';
+}
+
+console.log('Texto final:', levelText); // para confirmar qué texto va al PDF
+doc.setFillColor(bgColor[0], bgColor[1], bgColor[2]);
+doc.roundedRect(15, 110, 180, 20, 10, 10, 'F'); 
+doc.setFontSize(16);
+doc.setTextColor(textColor[0], textColor[1], textColor[2]);
+doc.text(levelText, 105, 123, { align: 'center' });
+
+// Barra de progreso visual basada en la fuerza ingresada
+const strengthValue = parseFloat(document.getElementById('result-strength').textContent);
+const maxStrength = 50; // máximo de fuerza considerado
+const progressWidth = Math.min((strengthValue / maxStrength) * 100, 100); // porcentaje
+ 
+// Fondo de la barra
+const barraY = 145; // antes 120, ahora más abajo
+doc.setFillColor(255, 255, 255);
+doc.roundedRect(15, barraY, 0, 0, 210, 297, 'F');
+
+// Barra rellena según el valor real
+doc.setFillColor(bgColor[0], bgColor[1], bgColor[2]);
+doc.roundedRect(15, barraY, (180 * progressWidth / 100), 8, 4, 4, 'F');
+
+// Texto del nivel de fuerza: muestra exactamente lo que ingresó el paciente
+doc.setFontSize(10);
+doc.setTextColor(101, 7, 7);
+doc.text(`Nivel de fuerza: ${strengthValue.toFixed(1)} kg`, 105, barraY + 16, { align: 'center' });
+
+    // Recomendaciones
+    let yPosition = 175; // antes 165, ahora más abajo para no chocar con la barra
+    const recommendations = document.querySelectorAll('.recommendation-card li');
+    doc.setFontSize(10);
+    doc.setTextColor(101, 7, 7);
+
+
+    recommendations.forEach((rec, index) => {
+    if (yPosition > 255) {
+        doc.addPage();
+        // Repetir encabezado en nueva página
+        if (logoImg && logoImg.src) {
+            doc.addImage(logoImg.src, 'PNG', 15, 5, 40, 20);
+        }
+        yPosition = 45;
+        doc.setFontSize(10);
+        doc.setTextColor(101, 7, 7);
+    }
+    doc.setFillColor(255, 255, 255);
+    doc.circle(22, yPosition - 2, 1, 'F');
+    const lines = doc.splitTextToSize(rec.textContent, 160);
+    doc.text(lines, 28, yPosition);
+    yPosition += lines.length * 5 + 3;
+});
+
+    // Pie de página
+    const pageCount = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.setDrawColor(107, 49, 49);
+        doc.setLineWidth(0.5);
+        doc.line(15, 275, 195, 275);
+        doc.setFontSize(9);
+        doc.setTextColor(101, 7, 7);
+        doc.text('© 2022 by Numed - Evaluación Interactiva de Edad Biológica', 105, 282, { align: 'center' });
+        doc.text(`Página ${i} de ${pageCount}`, 195, 290, { align: 'right' });
+        doc.setFontSize(8);
+        doc.text('Este reporte es confidencial y está destinado únicamente para uso médico profesional.', 105, 287, { align: 'center' });
+    }
+
+    // Descargar PDF
+    const cleanName = name.replace(/[^a-zA-Z0-9\s]/g, '').replace(/\s+/g, '_');
+    const cleanDate = date.replace(/\//g, '-');
+    doc.save(`Evaluacion_Fuerza_${cleanName}_${cleanDate}.pdf`);
+}
+    </script>
+</html>  
